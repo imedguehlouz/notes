@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بوابة نتائج الطلبة</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef2f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; }
+    .card { background: #fff; padding: 2rem; border-radius: 14px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); width: 100%; max-width: 420px; }
+    h2 { margin-top: 0; color: #1e293b; text-align: center; font-size: 1.4rem; }
+    p.sub { color: #64748b; text-align: center; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; color: #334155; font-size: 0.9rem; }
+    input { width: 100%; padding: 12px; margin-bottom: 16px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; box-sizing: border-box; text-align: left; direction: ltr; }
+    input:focus { outline: none; border-color: #2563eb; }
+    button { width: 100%; padding: 13px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .result { margin-top: 20px; padding: 18px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; display: none; }
+    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; }
+    .row:last-child { border-bottom: none; }
+    .grade-box { text-align: center; margin-top: 12px; padding: 12px; background: #eff6ff; border-radius: 8px; }
+    .grade-val { font-size: 26px; font-weight: bold; color: #1d4ed8; }
+    .error { color: #dc2626; text-align: center; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>الاطلاع على نقاط الطلبة</h2>
+    <p class="sub">أدخل رقم التسجيل واللقب بالفرنسية كما هو في بطاقة الطالب</p>
+    
+    <label>رقم التسجيل (Matricule)</label>
+    <input type="text" id="matricule" placeholder="Ex: 31540004">
+    
+    <label>اللقب (Nom)</label>
+    <input type="text" id="nom" placeholder="Ex: BERKOUCHE">
+    
+    <button onclick="getGrade()" id="btn">عرض النتيجة</button>
+    <div id="resultBox" class="result"></div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxY_OhFecUSRm8TF9gQKOHe1F7f_R6HQ02fcOWu7wX0VWExWN2J1yWWT95aqbhm0api/exec";
+
+    async function getGrade() {
+      const matricule = document.getElementById("matricule").value.trim();
+      const nom = document.getElementById("nom").value.trim();
+      const box = document.getElementById("resultBox");
+      const btn = document.getElementById("btn");
+
+      if (!matricule || !nom) {
+        box.style.display = "block";
+        box.innerHTML = `<div class="error">يرجى ملء جميع الحقول</div>`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "جاري التحقق...";
+      box.style.display = "none";
+
+      try {
+        const url = `${SCRIPT_URL}?matricule=${encodeURIComponent(matricule)}&nom=${encodeURIComponent(nom)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        box.style.display = "block";
+        if (data.status === "success") {
+          box.innerHTML = `
+            <div class="row"><span>الاسم الكامل:</span><strong>${data.fullName}</strong></div>
+            <div class="row"><span>رقم التسجيل:</span><strong>${data.matricule}</strong></div>
+            <div class="row"><span>الفوج / القسم:</span><strong>${data.section}</strong></div>
+            <div class="grade-box">
+              <div>النقطة المحصل عليها</div>
+              <div class="grade-val">${data.note} / 20</div>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `<div class="error">${data.message}</div>`;
+        }
+      } catch (err) {
+        box.style.display = "block";
+        box.innerHTML = `<div class="error">تعذر الاتصال بالخادم، حاول مجدداً.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "عرض النتيجة";
+      }
+    }
+  </script>
+</body>
+</html>
