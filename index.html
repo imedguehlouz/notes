@@ -1,40 +1,56 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>بوابة نتائج الطلبة</title>
+  <title>Quiz Grades | نقاط التقييم</title>
   <style>
     body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef2f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; }
-    .card { background: #fff; padding: 2rem; border-radius: 14px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); width: 100%; max-width: 420px; }
-    h2 { margin-top: 0; color: #1e293b; text-align: center; font-size: 1.4rem; }
-    p.sub { color: #64748b; text-align: center; font-size: 0.9rem; margin-bottom: 1.5rem; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; color: #334155; font-size: 0.9rem; }
-    input { width: 100%; padding: 12px; margin-bottom: 16px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; box-sizing: border-box; text-align: left; direction: ltr; }
+    .card { background: #fff; padding: 2rem; border-radius: 14px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); width: 100%; max-width: 430px; }
+    .header { text-align: center; margin-bottom: 1.5rem; }
+    .header h2 { margin: 0; color: #1e293b; font-size: 1.5rem; }
+    .header .ar-title { margin: 4px 0 0; color: #1e293b; font-size: 1.35rem; font-weight: 700; direction: rtl; }
+    .sub { color: #64748b; text-align: center; font-size: 0.9rem; margin-bottom: 1.2rem; line-height: 1.5; }
+    .sub .ar { display: block; direction: rtl; font-size: 0.95rem; }
+    input { width: 100%; padding: 13px; margin-bottom: 16px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; box-sizing: border-box; text-align: center; direction: ltr; }
     input:focus { outline: none; border-color: #2563eb; }
-    button { width: 100%; padding: 13px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: bold; transition: 0.2s; line-height: 1.4; }
     button:hover { background: #1d4ed8; }
     button:disabled { background: #94a3b8; cursor: not-allowed; }
     .result { margin-top: 20px; padding: 18px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; display: none; }
-    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.95rem; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.92rem; }
     .row:last-child { border-bottom: none; }
-    .grade-box { text-align: center; margin-top: 12px; padding: 12px; background: #eff6ff; border-radius: 8px; }
-    .grade-val { font-size: 26px; font-weight: bold; color: #1d4ed8; }
-    .error { color: #dc2626; text-align: center; font-weight: 600; }
+    .lbl { color: #475569; text-align: left; }
+    .lbl span { display: block; font-size: 0.85rem; color: #64748b; }
+    .val { font-weight: 700; color: #0f172a; text-align: right; direction: ltr; }
+    .grade-box { text-align: center; margin-top: 14px; padding: 14px; background: #eff6ff; border-radius: 8px; }
+    .grade-lbl { font-size: 0.9rem; color: #334155; font-weight: 600; }
+    .grade-lbl span { display: block; direction: rtl; margin-top: 2px; }
+    .grade-val { font-size: 26px; font-weight: bold; color: #1d4ed8; margin-top: 8px; direction: ltr; }
+    .no-grade { font-size: 16px; font-weight: bold; color: #d97706; margin-top: 8px; line-height: 1.5; }
+    .no-grade span { display: block; direction: rtl; }
+    .error { color: #dc2626; text-align: center; font-weight: 600; font-size: 0.95rem; line-height: 1.6; }
+    .error span { display: block; direction: rtl; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>الاطلاع على نقاط الطلبة</h2>
-    <p class="sub">أدخل رقم التسجيل واللقب بالفرنسية كما هو في بطاقة الطالب</p>
+    <div class="header">
+      <h2>Quiz Grades</h2>
+      <div class="ar-title">نقاط الكويز</div>
+    </div>
     
-    <label>رقم التسجيل (Matricule)</label>
-    <input type="text" id="matricule" placeholder="Ex: 31540004">
+    <div class="sub">
+      Enter your registration number (Matricule)
+      <span class="ar">أدخل رقم التسجيل الخاص بك</span>
+    </div>
     
-    <label>اللقب (Nom)</label>
-    <input type="text" id="nom" placeholder="Ex: BERKOUCHE">
+    <input type="text" id="matricule" placeholder="Ex: 242433177904">
     
-    <button onclick="getGrade()" id="btn">عرض النتيجة</button>
+    <button onclick="getGrade()" id="btn">
+      Show Result<br>عرض النتيجة
+    </button>
+    
     <div id="resultBox" class="result"></div>
   </div>
 
@@ -43,45 +59,57 @@
 
     async function getGrade() {
       const matricule = document.getElementById("matricule").value.trim();
-      const nom = document.getElementById("nom").value.trim();
       const box = document.getElementById("resultBox");
       const btn = document.getElementById("btn");
 
-      if (!matricule || !nom) {
+      if (!matricule) {
         box.style.display = "block";
-        box.innerHTML = `<div class="error">يرجى ملء جميع الحقول</div>`;
+        box.innerHTML = `<div class="error">Please enter your registration number<span>يرجى إدخال رقم التسجيل</span></div>`;
         return;
       }
 
       btn.disabled = true;
-      btn.innerText = "جاري التحقق...";
+      btn.innerHTML = "Searching...<br>جاري البحث...";
       box.style.display = "none";
 
       try {
-        const url = `${SCRIPT_URL}?matricule=${encodeURIComponent(matricule)}&nom=${encodeURIComponent(nom)}`;
+        const url = `${SCRIPT_URL}?matricule=${encodeURIComponent(matricule)}`;
         const res = await fetch(url);
         const data = await res.json();
 
         box.style.display = "block";
         if (data.status === "success") {
+          const gradeContent = data.hasGrade
+            ? `<div class="grade-val">${data.note} / 20</div>`
+            : `<div class="no-grade">No grade available<span>لا توجد نقطة</span></div>`;
+
           box.innerHTML = `
-            <div class="row"><span>الاسم الكامل:</span><strong>${data.fullName}</strong></div>
-            <div class="row"><span>رقم التسجيل:</span><strong>${data.matricule}</strong></div>
-            <div class="row"><span>الفوج / القسم:</span><strong>${data.section}</strong></div>
+            <div class="row">
+              <div class="lbl">Full Name<span>الاسم الكامل</span></div>
+              <div class="val">${data.fullName}</div>
+            </div>
+            <div class="row">
+              <div class="lbl">Matricule<span>رقم التسجيل</span></div>
+              <div class="val">${data.matricule}</div>
+            </div>
+            <div class="row">
+              <div class="lbl">Section<span>الفوج / القسم</span></div>
+              <div class="val">${data.section}</div>
+            </div>
             <div class="grade-box">
-              <div>النقطة المحصل عليها</div>
-              <div class="grade-val">${data.note} / 20</div>
+              <div class="grade-lbl">Quiz Grade<span>نقطة الكويز</span></div>
+              ${gradeContent}
             </div>
           `;
         } else {
-          box.innerHTML = `<div class="error">${data.message}</div>`;
+          box.innerHTML = `<div class="error">${data.messageEn}<span>${data.messageAr}</span></div>`;
         }
       } catch (err) {
         box.style.display = "block";
-        box.innerHTML = `<div class="error">تعذر الاتصال بالخادم، حاول مجدداً.</div>`;
+        box.innerHTML = `<div class="error">Connection error, please try again<span>تعذر الاتصال بالخادم، حاول مجدداً</span></div>`;
       } finally {
         btn.disabled = false;
-        btn.innerText = "عرض النتيجة";
+        btn.innerHTML = "Show Result<br>عرض النتيجة";
       }
     }
   </script>
